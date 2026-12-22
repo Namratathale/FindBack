@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { env } from './config/env.js';
 import healthRoutes from './routes/healthRoutes.js';
 import metaRoutes from './routes/metaRoutes.js';

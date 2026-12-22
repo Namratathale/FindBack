@@ -17,6 +17,8 @@ async function seed() {
   try {
     await Claim.deleteMany({});
     await Item.deleteMany({});
+    await Promise.all([Item.syncIndexes(), Claim.syncIndexes()]);
+
 
     const items = await Item.insertMany([
       // Strong match pair 1: wallet (color family + 1 BFS hop)

@@ -53,7 +53,7 @@ describe('FindBack API integration (findback_test)', () => {
       );
     }
 
-    await Promise.all([Item.init(), Claim.init()]);
+    await Promise.all([Item.syncIndexes(), Claim.syncIndexes()]);
   }, 30000);
 
   beforeEach(async () => {

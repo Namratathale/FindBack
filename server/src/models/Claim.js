@@ -7,7 +7,6 @@ const claimSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Item',
       required: true,
-      index: true,
     },
     claimantName: {
       type: String,
@@ -51,6 +50,9 @@ const claimSchema = new mongoose.Schema(
   }
 );
 
+// Supports fetching claims for an item sorted newest first.
+claimSchema.index({ itemId: 1, createdAt: -1 });
+
 // Enforces at most one APPROVED claim per item at the database level,
 // preventing duplicate approvals from concurrent requests.
 claimSchema.index(
@@ -58,6 +60,7 @@ claimSchema.index(
   {
     unique: true,
     partialFilterExpression: { status: 'APPROVED' },
+    name: 'unique_approved_claim_per_item',
   }
 );
 
