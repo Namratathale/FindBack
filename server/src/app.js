@@ -12,10 +12,18 @@ import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+// Trust the first reverse proxy hop (Render) so rate limiting tracks real client IPs.
+app.set('trust proxy', 1);
+
+const allowedOrigins = String(env.clientOrigin || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: env.clientOrigin,
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
   })
 );
 if (env.nodeEnv !== 'test') {

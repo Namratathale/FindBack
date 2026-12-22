@@ -7,10 +7,12 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+
 async function request(path, options = {}) {
   const { method = 'GET', body, params } = options;
 
-  let url = path;
+  let url = `${API_BASE}${path}`;
   if (params) {
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
