@@ -14,3 +14,5 @@ export const CATEGORIES = [
 export const ITEM_TYPES = ['lost', 'found'];
 
 export const ITEM_STATUSES = ['OPEN', 'CLAIMED', 'RETURNED'];
+
+export const CLAIM_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
