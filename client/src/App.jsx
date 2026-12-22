@@ -1,122 +1,76 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { MetaProvider, useMeta } from './context/MetaContext.jsx';
+import Layout from './components/Layout.jsx';
+import { EmptyState, ErrorBanner, LoadingSpinner } from './components/Badges.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
+import BrowsePage from './pages/BrowsePage.jsx';
+import ReportPage from './pages/ReportPage.jsx';
+import ItemDetailPage from './pages/ItemDetailPage.jsx';
+import ClaimsInboxPage from './pages/ClaimsInboxPage.jsx';
 
-function App() {
-  const [count, setCount] = useState(0)
+function AppRoutes() {
+  const { loading, error, reload } = useMeta();
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <LoadingSpinner label="Connecting to FindBack API..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-lg items-center px-4">
+        <div className="w-full space-y-4">
+          <h1 className="text-xl font-bold text-slate-900">FindBack couldn't load</h1>
+          <ErrorBanner message={error} onRetry={reload} />
+          <p className="text-xs text-slate-500">
+            Make sure the Express server is running on port 5000 (<code>npm run dev</code> in{' '}
+            <code>server/</code>).
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </div>
+    );
+  }
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/browse" element={<BrowsePage />} />
+        <Route path="/report" element={<ReportPage />} />
+        <Route path="/items/:id" element={<ItemDetailPage />} />
+        <Route path="/items/:id/edit" element={<ReportPage />} />
+        <Route path="/claims" element={<ClaimsInboxPage />} />
+        <Route
+          path="*"
+          element={
+            <EmptyState
+              title="Page not found"
+              description="The page you're looking for doesn't exist."
+              action={
+                <Link
+                  to="/"
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
                 >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+                  Go to Dashboard
+                </Link>
+              }
+            />
+          }
+        />
+      </Routes>
+    </Layout>
+  );
 }
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <MetaProvider>
+        <AppRoutes />
+      </MetaProvider>
+    </BrowserRouter>
+  );
+}
